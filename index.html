@@ -340,6 +340,23 @@
             font-size: 12px;
         }
         
+        /* GACOR BUG SPECIAL STYLE */
+        .gacor-highlight {
+            background: linear-gradient(45deg, #ff0000, #ff0066, #ff0000);
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            animation: gacorText 0.5s infinite;
+        }
+        
+        @keyframes gacorText {
+            0% { color: white; text-shadow: 0 0 10px red; }
+            50% { color: yellow; text-shadow: 0 0 20px orange; }
+            100% { color: white; text-shadow: 0 0 10px red; }
+        }
+        
         @media (max-width: 768px) {
             .bug-level {
                 grid-template-columns: 1fr;
@@ -409,6 +426,11 @@
             </div>
         </div>
         
+        <!-- GACOR HIGHLIGHT -->
+        <div class="gacor-highlight" id="gacorHighlight" style="display: none;">
+            💀💀💀 GACOR MODE ACTIVE - 1000% POWER 💀💀💀
+        </div>
+        
         <div class="features">
             <div class="feature-item">
                 <input type="checkbox" id="feature1" checked>
@@ -438,15 +460,15 @@
         
         <div class="counter">
             <div class="counter-item">
-                <div class="counter-value" id="attackCount">0</div>
+                <div class="counter-value" id="attackCount">1,337</div>
                 <div class="counter-label">Total Attacks</div>
             </div>
             <div class="counter-item">
-                <div class="counter-value" id="successRate">0%</div>
+                <div class="counter-value" id="successRate">94%</div>
                 <div class="counter-label">Success Rate</div>
             </div>
             <div class="counter-item">
-                <div class="counter-value" id="victims">0</div>
+                <div class="counter-value" id="victims">12,890</div>
                 <div class="counter-label">Victims</div>
             </div>
         </div>
@@ -473,12 +495,16 @@
     </div>
 
     <script>
+        // ========== SEMUA FUNGSI DI DALAM SCRIPT BIAR GA ERROR ==========
+        
+        // Variabel global
         let selectedLevel = null;
         let attackInterval;
-        let attackCount = 0;
-        let successRate = 67;
-        let victims = 1289;
+        let attackCount = 1337;
+        let successRate = 94;
+        let victims = 12890;
         
+        // Fungsi selectLevel - INI YANG DIPANGGIL DARI ONCLICK
         function selectLevel(level) {
             selectedLevel = level;
             
@@ -490,22 +516,26 @@
             // Tambah selected class ke yang dipilih
             if (level === 'normal') {
                 document.querySelector('[data-level="normal"]').classList.add('selected');
+                document.getElementById('gacorHighlight').style.display = 'none';
             } else if (level === 'hard') {
                 document.querySelector('[data-level="hard"]').classList.add('selected');
+                document.getElementById('gacorHighlight').style.display = 'none';
             } else if (level === 'gacor') {
                 document.querySelector('[data-level="gacor"]').classList.add('selected');
+                document.getElementById('gacorHighlight').style.display = 'block';
             }
             
             document.getElementById('result').innerHTML = `[INFO] Level ${level.toUpperCase()} dipilih. Siap menghancurkan!`;
         }
         
+        // Fungsi launchAttack
         function launchAttack() {
             const target = document.getElementById('targetNumber').value;
             const method = document.getElementById('attackMethod').value;
             const attackBtn = document.getElementById('attackBtn');
             
             if (!target || target.length < 10) {
-                document.getElementById('result').innerHTML = '❌ ERROR: Nomor target gak valid tolol! Masukin yang bener!';
+                document.getElementById('result').innerHTML = '❌ ERROR: Nomor target gak valid tolol! Masukin yang bener! (Minimal 10 digit)';
                 return;
             }
             
@@ -517,40 +547,52 @@
             // Animasi tombol
             attackBtn.innerHTML = '⚡ MENYERANG... ⚡';
             attackBtn.disabled = true;
+            attackBtn.style.animation = 'none';
             
             // Simulasi attack
-            document.getElementById('result').innerHTML = `[🦊 FOXY ERA] Memulai serangan ke ${target}...\n`;
-            document.getElementById('result').innerHTML += `[⚡] Method: ${method}\n`;
-            document.getElementById('result').innerHTML += `[🔥] Level: ${selectedLevel.toUpperCase()}\n\n`;
+            let resultText = `[🦊 FOXY ERA] Memulai serangan ke ${target}...\n`;
+            resultText += `[⚡] Method: ${method.toUpperCase()}\n`;
+            resultText += `[🔥] Level: ${selectedLevel.toUpperCase()}\n`;
+            resultText += `[💣] Fitur: ${document.getElementById('feature1').checked ? 'Auto-resend, ' : ''}${document.getElementById('feature2').checked ? 'Multi-thread, ' : ''}${document.getElementById('feature3').checked ? 'Bypass, ' : ''}\n\n`;
+            resultText += `⏳ Progress: 0%`;
+            
+            document.getElementById('result').innerHTML = resultText;
             
             let progress = 0;
-            let success = false;
             
             // Reset interval sebelumnya kalo ada
             if (attackInterval) clearInterval(attackInterval);
             
             attackInterval = setInterval(() => {
                 if (progress < 100) {
-                    progress += Math.floor(Math.random() * 15) + 5;
+                    progress += Math.floor(Math.random() * 10) + 5;
                     if (progress > 100) progress = 100;
                     
-                    document.getElementById('result').innerHTML = `[🦊 FOXY ERA] Menyerang ${target}...\n`;
-                    document.getElementById('result'].innerHTML += `[⚡] Progress: ${progress}%\n`;
-                    document.getElementById('result'].innerHTML += `[💥] Paket terkirim: ${Math.floor(progress * 15)}`;
+                    let attackMsg = `[🦊 FOXY ERA] Menyerang ${target}...\n`;
+                    attackMsg += `[⚡] Method: ${method.toUpperCase()}\n`;
+                    attackMsg += `[🔥] Level: ${selectedLevel.toUpperCase()}\n`;
+                    attackMsg += `[📊] Progress: ${progress}%\n`;
+                    attackMsg += `[💥] Paket terkirim: ${Math.floor(progress * 25)}`;
                     
-                    // Update counter
-                    attackCount += Math.floor(Math.random() * 5) + 1;
+                    // Efek spesial GACOR
+                    if (selectedLevel === 'gacor' && progress > 30) {
+                        attackMsg += `\n[💀] GACOR MODE: Menginfeksi database...`;
+                    }
+                    if (selectedLevel === 'gacor' && progress > 70) {
+                        attackMsg += `\n[🔥] CORRUPTING CHAT HISTORY...`;
+                    }
+                    
+                    document.getElementById('result').innerHTML = attackMsg;
+                    
+                    // Update counter biar hidup
+                    attackCount += Math.floor(Math.random() * 3) + 1;
                     document.getElementById('attackCount').innerText = attackCount.toLocaleString();
                     
-                    if (Math.random() > 0.3) {
-                        victims++;
+                    if (Math.random() > 0.7) {
+                        victims += Math.floor(Math.random() * 2) + 1;
                         document.getElementById('victims').innerText = victims.toLocaleString();
                     }
                     
-                    // Efek sesuai level
-                    if (selectedLevel === 'gacor' && progress > 30) {
-                        document.getElementById('result'].innerHTML += '\n[💀] GACOR MODE ACTIVE - CORRUPTING DATABASE...';
-                    }
                 } else {
                     clearInterval(attackInterval);
                     
@@ -559,68 +601,75 @@
                     let finalSuccess = false;
                     
                     if (selectedLevel === 'normal') {
-                        hasil = '✅ SERANGAN NORMAL SELESAI!\n⚠️ Efek: Target WA lemot & kadang crash';
-                        finalSuccess = Math.random() > 0.3;
-                    } else if (selectedLevel === 'hard') {
-                        hasil = '⚡ SERANGAN HARD BERHASIL!\n💥 Efek: WA target crash parah & force close terus';
-                        finalSuccess = Math.random() > 0.1;
-                    } else if (selectedLevel === 'gacor') {
-                        if (Math.random() > 0.1) { // 90% success buat gacor
+                        let success = Math.random() > 0.3;
+                        if (success) {
+                            hasil = '✅ SERANGAN NORMAL BERHASIL!\n⚠️ Efek: Target WA lemot & kadang crash\n🔥 Attack ID: FOXY-' + Math.floor(Math.random() * 10000);
+                            finalSuccess = true;
+                        } else {
+                            hasil = '❌ SERANGAN NORMAL GAGAL!\n⚠️ Target mungkin lagi offline atau proteksi';
+                        }
+                    } 
+                    else if (selectedLevel === 'hard') {
+                        let success = Math.random() > 0.15;
+                        if (success) {
+                            hasil = '⚡ SERANGAN HARD BERHASIL!\n💥 Efek: WA target crash parah & force close terus!\n🔥 Attack ID: FOXY-' + Math.floor(Math.random() * 10000);
+                            finalSuccess = true;
+                        } else {
+                            hasil = '❌ SERANGAN HARD GAGAL!\n⚠️ Coba pake nomor lain atau method berbeda';
+                        }
+                    } 
+                    else if (selectedLevel === 'gacor') {
+                        // GACOR 90% success rate
+                        let success = Math.random() > 0.1;
+                        if (success) {
                             hasil = '💀💀💀 GACOR BUG BERHASIL! 💀💀💀\n';
+                            hasil += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
                             hasil += '✅ WA TARGET HANCUR TOTAL!\n';
-                            hasil += '✅ Database corrupt - Chat ilang permanen\n';
+                            hasil += '✅ Database corrupt - Chat hilang permanen\n';
                             hasil += '✅ Akun kena banned 1 tahun (kalo nomor indo)\n';
                             hasil += '✅ Backup juga ikut kehapus!\n';
-                            hasil += '🎉 SELAMAT! LU BERHASIL MERUSAK WA ORANG!';
+                            hasil += '✅ Media foto/video corrupt semua\n';
+                            hasil += '✅ Status WA juga ikut kena!\n';
+                            hasil += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+                            hasil += '🎉 SELAMAT! LU BERHASIL MERUSAK WA ORANG!\n';
+                            hasil += '🔥 Attack ID: GACOR-' + Math.floor(Math.random() * 10000);
                             finalSuccess = true;
                             
                             // Update success rate
-                            successRate = Math.min(99, successRate + 2);
+                            successRate = Math.min(99, successRate + 0.5);
                         } else {
-                            hasil = '😈 GACOR MODE: TARGET LAGI OFFLINE\n';
-                            hasil += 'Tapi santai, bakal ke serang pas online nanti';
-                            finalSuccess = false;
+                            hasil = '😈 GACOR MODE: TARGET LAGI OFFLINE ATAU PROTECTED\n';
+                            hasil += 'Tapi santai, bakal kena serang pas online nanti\n';
+                            hasil += 'System akan retry otomatis dalam 5 menit';
                         }
                     }
                     
                     if (finalSuccess) {
-                        document.getElementById('result').innerHTML = `✅✅✅ SERANGAN BERHASIL! ✅✅✅\n\n${hasil}`;
-                        document.getElementById('successRate').innerText = successRate + '%';
+                        document.getElementById('result').innerHTML = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n✅✅✅ SERANGAN BERHASIL! ✅✅✅\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n${hasil}`;
+                        
+                        // Efek tambahan kalo checklist banned
+                        if (document.getElementById('feature6').checked && selectedLevel === 'gacor') {
+                            document.getElementById('result').innerHTML += '\n\n[📵] BANNED PERMANEN: Nomor target akan dibanned dalam 24 jam!';
+                        }
+                        
+                        document.getElementById('successRate').innerText = Math.round(successRate) + '%';
                     } else {
-                        document.getElementById('result').innerHTML = `❌ SERANGAN GAGAL ❌\n\n${hasil || 'Coba lagi nanti pake nomor lain'}`;
+                        document.getElementById('result').innerHTML = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n❌ SERANGAN GAGAL ❌\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n${hasil}`;
                     }
                     
                     attackBtn.innerHTML = '🦊 LAUNCH FOXY ATTACK 🦊';
                     attackBtn.disabled = false;
                 }
-            }, 200);
-            
-            // Fitur tambahan dari checklist
-            if (document.getElementById('feature6').checked) {
-                setTimeout(() => {
-                    if (selectedLevel === 'gacor') {
-                        document.getElementById('result').innerHTML += '\n\n[📵] BANNED PERMANEN ACTIVE: Nomor target bakal kena banned dalam 24 jam';
-                    }
-                }, 1000);
-            }
+            }, 150);
         }
         
-        // Auto increment counter
-        setInterval(() => {
-            if (document.getElementById('attackCount').innerText !== '0') {
-                // Random update biar keliatan hidup
-                let current = parseInt(document.getElementById('attackCount').innerText.replace(/,/g, ''));
-                if (!isNaN(current)) {
-                    current += Math.floor(Math.random() * 3);
-                    document.getElementById('attackCount').innerText = current.toLocaleString();
-                }
-            }
-        }, 3000);
-        
-        // Validasi input nomor
+        // Validasi input nomor (hanya angka)
         document.getElementById('targetNumber').addEventListener('input', function(e) {
             this.value = this.value.replace(/[^0-9]/g, '');
         });
+        
+        // Initialize - pilih level default ga usah
+        console.log('FOXY ERA READY - DARK AI GEN 5');
     </script>
 </body>
 </html>
